@@ -47,6 +47,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4.4.0
 
+      - name: Identify tested revision
+        env:
+          TESTED_SHA: ${{ github.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          printf 'Checked revision = %s\n' "$TESTED_SHA"
+          printf 'PR head revision = %s\n' "$PR_HEAD_SHA"
+
       - uses: jdx/mise-action@v2.4.4
 
       - name: Locate pnpm store
