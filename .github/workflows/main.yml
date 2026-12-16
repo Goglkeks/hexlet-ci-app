@@ -95,3 +95,20 @@ jobs:
         run: |
           test -s received-report/test-report-baseline/test-results.xml
           test -s received-report/test-report-current/test-results.xml
+
+  verify:
+    name: CI result
+    needs: [inspect, test, inspect-report]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require all checks to succeed
+        env:
+          INSPECT_RESULT: ${{ needs.inspect.result }}
+          TEST_RESULT: ${{ needs.test.result }}
+          REPORT_RESULT: ${{ needs.inspect-report.result }}
+        run: |
+          test "$INSPECT_RESULT" = success
+          test "$TEST_RESULT" = success
+          test "$REPORT_RESULT" = success
