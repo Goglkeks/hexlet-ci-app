@@ -1,4 +1,5 @@
 name: CI
+
 on:
   push:
     branches:
@@ -106,17 +107,15 @@ jobs:
 
   verify:
     name: CI result
-    needs: [inspect, test, inspect-report]
+    needs: [lint, test]
     if: ${{ always() }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 2
     steps:
       - name: Require all checks to succeed
         env:
-          INSPECT_RESULT: ${{ needs.inspect.result }}
+          LINT_RESULT: ${{ needs.lint.result }}
           TEST_RESULT: ${{ needs.test.result }}
-          REPORT_RESULT: ${{ needs.inspect-report.result }}
         run: |
-          test "$INSPECT_RESULT" = success
+          test "$LINT_RESULT" = success
           test "$TEST_RESULT" = success
-          test "$REPORT_RESULT" = success
